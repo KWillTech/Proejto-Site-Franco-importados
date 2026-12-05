@@ -191,12 +191,16 @@ describe('isId', () => {
 });
 
 describe('pricesSchema', () => {
-  const row = (retailCents: unknown) => [{ variantId: CAT, retailCents }];
+  const row = (retailCents: unknown, wholesaleCents: unknown = 0) => [{ variantId: CAT, retailCents, wholesaleCents }];
   it('aceita de 0 a 99_999_999', () => {
     expect(pricesSchema.safeParse(row(0)).success).toBe(true);
     expect(pricesSchema.safeParse(row(99_999_999)).success).toBe(true);
   });
   it('rejeita negativo, fração, vazio e acima do teto', () => {
     for (const v of [-1, 1.5, null, 100_000_000]) expect(pricesSchema.safeParse(row(v)).success).toBe(false);
+  });
+  it('aplica a mesma regra ao atacado', () => {
+    expect(pricesSchema.safeParse(row(0, 99_999_999)).success).toBe(true);
+    for (const v of [-1, 1.5, null, 100_000_000]) expect(pricesSchema.safeParse(row(0, v)).success).toBe(false);
   });
 });

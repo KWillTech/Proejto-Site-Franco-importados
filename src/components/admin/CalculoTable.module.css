@@ -319,11 +319,11 @@
     width: 100%;
     overflow-x: auto;
   }
-  /* Três colunas cabem no celular: o campo de preço fica à vista sem rolar de lado. */
+  /* Quatro colunas cabem no celular: o campo de preço fica à vista sem rolar de lado. */
   .table th,
   .table td {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 4px;
+    padding-right: 4px;
   }
   .table th {
     white-space: normal;
@@ -331,10 +331,22 @@
   .product {
     min-width: 0;
   }
+  .variant {
+    white-space: normal;
+  }
   .money {
-    width: 112px;
-    padding: 0 8px;
-    gap: 4px;
+    width: 80px;
+    padding: 0 6px;
+  }
+  .money input {
+    font-size: 14px;
+  }
+  .money em {
+    display: none;
+  }
+  .offPill {
+    padding: 3px 6px;
+    font-size: 10.5px;
   }
   .priceCell {
     flex-direction: column;
