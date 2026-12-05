@@ -79,7 +79,7 @@ export async function saveProduct(id: string | null, input: unknown): Promise<Re
     if (error) return fail('apagar variações', error);
   }
   for (const [position, v] of p.variants.entries()) {
-    // O preço é gravado por recalc_prices (aba Cálculo): o update não o toca; a nova entra com 0 e priced false (fora da vitrine).
+    // O preço é gravado na aba Cálculo: o update não o toca; a nova entra com 0 e priced false (fora da vitrine).
     const values = { option_values: v.optionValues, available: v.available, position };
     // id de outro produto (cliente adulterado) não está em kept: vira variação nova deste produto.
     const { error } = v.id && kept.has(v.id)

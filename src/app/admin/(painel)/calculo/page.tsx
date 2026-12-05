@@ -1,4 +1,4 @@
-import { CalculoTable, type CostRow } from '@/components/admin/CalculoTable';
+import { CalculoTable, type PriceRow } from '@/components/admin/CalculoTable';
 import { requireUser } from '@/lib/auth';
 import { fetchAll } from '@/lib/fetch-all';
 import { createClient } from '@/lib/supabase/server';
@@ -14,32 +14,17 @@ export const instant = false;
 export default async function CalculoPage() {
   await requireUser();
   const supabase = await createClient();
-  const [products, costs, settings] = await Promise.all([
-    fetchAll((from, to) => supabase.from('products')
-      .select('id, name, option_names, variants(id, option_values, retail_cents, position)')
-      .order('name').order('id').range(from, to).overrideTypes<ProductRow[], { merge: false }>()),
-    fetchAll((from, to) => supabase.from('variant_costs')
-      .select('variant_id, cost_usd_cents, margin_cents').order('variant_id').range(from, to)),
-    supabase.from('settings').select('usd_rate, usd_rate_at').eq('id', 1).single(),
-  ]);
-  if (settings.error) throw new Error(settings.error.message);
+  const products = await fetchAll((from, to) => supabase.from('products')
+    .select('id, name, option_names, variants(id, option_values, retail_cents, position)')
+    .order('name').order('id').range(from, to).overrideTypes<ProductRow[], { merge: false }>());
 
-  const byVariant = new Map(costs.map((c) => [c.variant_id as string, c]));
-  const rows: CostRow[] = products.flatMap((p) =>
-    [...p.variants].sort((a, b) => a.position - b.position).map((v) => {
-      const c = byVariant.get(v.id);
-      return {
-        variantId: v.id,
-        productName: p.name,
-        variantLabel: v.option_values?.length ? v.option_values.join(', ') : 'Única',
-        costUsdCents: c?.cost_usd_cents ?? null,
-        marginCents: c?.margin_cents ?? null,
-        retailCents: v.retail_cents,
-      };
-    }));
-  const rate = settings.data.usd_rate === null ? null : Number(settings.data.usd_rate);
+  const rows: PriceRow[] = products.flatMap((p) =>
+    [...p.variants].sort((a, b) => a.position - b.position).map((v) => ({
+      variantId: v.id,
+      productName: p.name,
+      variantLabel: v.option_values?.length ? v.option_values.join(', ') : 'Única',
+      retailCents: v.retail_cents,
+    })));
 
-  return (
-    <CalculoTable rows={rows} rate={rate} rateAt={settings.data.usd_rate_at} />
-  );
+  return <CalculoTable rows={rows} />;
 }

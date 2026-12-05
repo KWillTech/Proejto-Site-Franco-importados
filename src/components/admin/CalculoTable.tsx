@@ -1,32 +1,23 @@
 'use client';
 
 import { useState, useTransition, type FormEvent } from 'react';
-import { saveCosts } from '@/app/admin/(painel)/calculo/actions';
-import { priceCents } from '@/lib/dolar';
-import { formatBRL } from '@/lib/pricing';
+import { savePrices } from '@/app/admin/(painel)/calculo/actions';
 import { parseMoney } from '@/lib/validation';
 import c from './CalculoTable.module.css';
 
-export type CostRow = {
-  variantId: string; productName: string; variantLabel: string;
-  costUsdCents: number | null; marginCents: number | null; retailCents: number;
-};
+export type PriceRow = { variantId: string; productName: string; variantLabel: string; retailCents: number };
 
-type Entry = { cost: string; margin: string };
-// Variação criada depois do primeiro render (revalidatePath) ainda não tem entrada no estado.
-const EMPTY: Entry = { cost: '', margin: '' };
-
-const toMoney = (cents: number | null) => (cents === null ? '' : (cents / 100).toFixed(2).replace('.', ','));
+// Variação criada depois do primeiro render (revalidatePath) ainda não tem entrada no estado: vale ''.
+const toMoney = (cents: number) => (cents === 0 ? '' : (cents / 100).toFixed(2).replace('.', ','));
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-/** Vazio = null (não preenchido); texto que não é dinheiro = undefined (inválido). */
-const read = (s: string) => (s.trim() === '' ? null : parseMoney(s) ?? undefined);
+/** Vazio = 0 (fora da vitrine); texto que não é dinheiro = undefined (inválido). */
+const read = (s: string) => (s.trim() === '' ? 0 : parseMoney(s) ?? undefined);
 type Filter = 'all' | 'on' | 'off';
-const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
 
-export function CalculoTable({ rows, rate, rateAt }: { rows: CostRow[]; rate: number | null; rateAt: string | null }) {
-  const initial = () => Object.fromEntries(rows.map((r) => [r.variantId, { cost: toMoney(r.costUsdCents), margin: toMoney(r.marginCents) }]));
-  const [saved, setSaved] = useState<Record<string, Entry>>(initial);
-  const [values, setValues] = useState<Record<string, Entry>>(initial);
+export function CalculoTable({ rows }: { rows: PriceRow[] }) {
+  const initial = () => Object.fromEntries(rows.map((r) => [r.variantId, toMoney(r.retailCents)]));
+  const [saved, setSaved] = useState<Record<string, string>>(initial);
+  const [values, setValues] = useState<Record<string, string>>(initial);
   const [query, setQuery] = useState('');
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -34,41 +25,27 @@ export function CalculoTable({ rows, rate, rateAt }: { rows: CostRow[]; rate: nu
 
   const [filter, setFilter] = useState<Filter>('all');
 
-  const isDirty = (id: string) => {
-    const v = values[id] ?? EMPTY, sv = saved[id] ?? EMPTY;
-    return v.cost !== sv.cost || v.margin !== sv.margin;
-  };
-  const priceOf = (id: string) => {
-    const v = values[id] ?? EMPTY;
-    const cost = read(v.cost), margin = read(v.margin);
-    const price = cost != null && margin != null && rate !== null ? priceCents(cost, rate, margin) : 0;
-    return { v, cost, margin, price, priced: price > 0 }; // priced: mesma regra da recalc_prices (0005)
-  };
-  const onCount = rows.filter((r) => priceOf(r.variantId).priced).length;
+  const isDirty = (id: string) => (values[id] ?? '') !== (saved[id] ?? '');
+  const priceOf = (id: string) => read(values[id] ?? '');
+  const isOn = (id: string) => (priceOf(id) ?? 0) > 0; // priced: mesma regra da action (preço > 0)
+  const onCount = rows.filter((r) => isOn(r.variantId)).length;
   const pendingCount = rows.filter((r) => isDirty(r.variantId)).length;
-  const invalidCount = rows.filter((r) => { const p = priceOf(r.variantId); return p.cost === undefined || p.margin === undefined; }).length;
+  const invalidCount = rows.filter((r) => priceOf(r.variantId) === undefined).length;
 
   const q = fold(query.trim());
   const visible = rows.filter((r) => {
     if (q && !fold(r.productName).includes(q)) return false;
     if (filter === 'all') return true;
-    return priceOf(r.variantId).priced === (filter === 'on');
+    return isOn(r.variantId) === (filter === 'on');
   });
-  const set = (id: string, key: keyof Entry, v: string) => setValues((s) => ({ ...s, [id]: { ...(s[id] ?? EMPTY), [key]: v } }));
+  const set = (id: string, v: string) => setValues((s) => ({ ...s, [id]: v }));
 
   function submit(e: FormEvent) {
     e.preventDefault();
     setOk(false);
-    const changed = rows.filter((r) => {
-      const v = values[r.variantId] ?? EMPTY;
-      const s = saved[r.variantId] ?? EMPTY;
-      return v.cost !== s.cost || v.margin !== s.margin;
-    });
-    const payload = changed.map((r) => {
-      const v = values[r.variantId] ?? EMPTY;
-      return { variantId: r.variantId, costUsdCents: read(v.cost), marginCents: read(v.margin) };
-    });
-    if (payload.some((p) => p.costUsdCents === undefined || p.marginCents === undefined)) {
+    const payload = rows.filter((r) => isDirty(r.variantId))
+      .map((r) => ({ variantId: r.variantId, retailCents: priceOf(r.variantId) }));
+    if (payload.some((p) => p.retailCents === undefined)) {
       setErrors({ form: 'Corrija os valores inválidos. Use o formato 1.234,56.' });
       return;
     }
@@ -80,7 +57,7 @@ export function CalculoTable({ rows, rate, rateAt }: { rows: CostRow[]; rate: nu
     const sent = { ...values };
     startTransition(async () => {
       try {
-        const r = await saveCosts(payload);
+        const r = await savePrices(payload);
         setErrors(r.ok ? {} : r.errors);
         if (r.ok) setSaved(sent);
         setOk(r.ok);
@@ -91,22 +68,16 @@ export function CalculoTable({ rows, rate, rateAt }: { rows: CostRow[]; rate: nu
   }
 
   const errorMsg = errors.form ?? Object.values(errors)[0];
-  const rateText = rate === null ? null : `R$ ${rate.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const chips: [Filter, string, number][] = [['all', 'Todos', rows.length], ['on', 'Na vitrine', onCount], ['off', 'Fora da vitrine', rows.length - onCount]];
 
   return (
     <form className={c.page} onSubmit={submit} noValidate>
       <header className={c.intro}>
         <h1>Cálculo</h1>
-        <p>Custo em dólar × cotação + margem = preço de venda. Sem custo ou margem, o produto fica fora da vitrine.</p>
+        <p>Preço de venda de cada variação. Sem preço, o produto fica fora da vitrine.</p>
       </header>
 
       <div className={c.stats}>
-        <div className={c.rateCard}>
-          <span className={c.rateLabel}>Dólar comercial (venda)</span>
-          {rateText === null ? <strong className={c.rateMissing}>Cotação ainda não carregada</strong> : <strong className={c.rate}>{rateText}</strong>}
-          {rateAt && <span className={c.rateAt}>Atualizado em {dateTime.format(new Date(rateAt))}</span>}
-        </div>
         <div className={c.stat}><span>Na vitrine</span><strong>{onCount}</strong><i className={c.barOn} style={{ width: `${rows.length ? (onCount / rows.length) * 100 : 0}%` }} /></div>
         <div className={c.stat}><span>Fora da vitrine</span><strong>{rows.length - onCount}</strong></div>
         <div className={c.stat}><span>Alterações pendentes</span><strong className={pendingCount ? c.gold : undefined}>{pendingCount}</strong></div>
@@ -130,33 +101,26 @@ export function CalculoTable({ rows, rate, rateAt }: { rows: CostRow[]; rate: nu
         <div className={c.tableWrap}>
           <table className={c.table}>
             <thead>
-              <tr><th>Produto</th><th>Variação</th><th>Custo (US$)</th><th>Custo (R$)</th><th>Margem (R$)</th><th className={c.right}>Preço de venda (R$)</th></tr>
+              <tr><th>Produto</th><th>Variação</th><th className={c.right}>Preço de venda (R$)</th></tr>
             </thead>
             <tbody>
               {visible.map((r) => {
-                const { v, cost, margin, price, priced } = priceOf(r.variantId);
-                const costBrl = cost && rate !== null ? formatBRL(priceCents(cost, rate, 0)) : '—';
+                const price = priceOf(r.variantId);
                 const name = `${r.productName} (${r.variantLabel})`;
                 return (
                   <tr key={r.variantId} className={isDirty(r.variantId) ? c.changed : undefined}>
                     <td className={c.product}>{r.productName}</td>
                     <td><span className={c.variant}>{r.variantLabel}</span></td>
-                    <td>
-                      <span className={`${c.money} ${cost === undefined ? c.invalid : ''}`}>
-                        <em>US$</em>
-                        <input value={v.cost} onChange={(e) => set(r.variantId, 'cost', e.target.value)} inputMode="decimal"
-                          placeholder="sem custo" aria-label={`Custo em dólar de ${name}`} aria-invalid={cost === undefined} />
+                    <td className={c.right}>
+                      <span className={c.priceCell}>
+                        {!isOn(r.variantId) && price !== undefined && <span className={c.offPill}>fora da vitrine</span>}
+                        <span className={`${c.money} ${price === undefined ? c.invalid : ''}`}>
+                          <em>R$</em>
+                          <input value={values[r.variantId] ?? ''} onChange={(e) => set(r.variantId, e.target.value)} inputMode="decimal"
+                            placeholder="0,00" aria-label={`Preço de venda de ${name}`} aria-invalid={price === undefined} />
+                        </span>
                       </span>
                     </td>
-                    <td>{costBrl}</td>
-                    <td>
-                      <span className={`${c.money} ${margin === undefined ? c.invalid : ''}`}>
-                        <em>R$</em>
-                        <input value={v.margin} onChange={(e) => set(r.variantId, 'margin', e.target.value)} inputMode="decimal"
-                          placeholder="sem margem" aria-label={`Margem em reais de ${name}`} aria-invalid={margin === undefined} />
-                      </span>
-                    </td>
-                    <td className={c.right}>{priced ? <b className={c.price}>{formatBRL(price)}</b> : <span className={c.offPill}>fora da vitrine</span>}</td>
                   </tr>
                 );
               })}

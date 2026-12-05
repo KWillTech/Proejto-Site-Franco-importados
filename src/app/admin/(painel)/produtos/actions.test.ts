@@ -107,7 +107,7 @@ describe('saveProduct grava com segurança', () => {
     expect(img).toEqual(['select', 'insert', 'delete']);
     expect(db.calls.at(-1)?.filters).toContain(`id=${OLD_IMG}`);
   });
-  // O preço vem da aba Cálculo (recalc_prices): o cadastro não pode sobrescrevê-lo.
+  // O preço vem da aba Cálculo: o cadastro não pode sobrescrevê-lo.
   it('variação existente é atualizada sem preço; a nova entra com preço 0', async () => {
     const VAR_ID = '5c6c4a2e-1f3d-4c5b-9a8e-7d6f5e4c3b2a';
     const db = fakeDb((c) => {

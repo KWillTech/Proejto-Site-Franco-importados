@@ -2,92 +2,70 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireUser = vi.fn();
 const createClient = vi.fn();
-const refreshUsdRate = vi.fn();
+const revalidatePath = vi.fn();
 vi.mock('@/lib/auth', () => ({ requireUser: () => requireUser() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: () => createClient() }));
-vi.mock('@/lib/dolar', () => ({ refreshUsdRate: (s: unknown) => refreshUsdRate(s) }));
-vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/cache', () => ({ revalidatePath: (...a: unknown[]) => revalidatePath(...a) }));
 
-import { saveCosts } from './actions';
+import { savePrices } from './actions';
 
-const ID = '11111111-1111-4111-8111-111111111111';
-const calls: string[] = [];
+const A = '11111111-1111-4111-8111-111111111111';
+const B = '22222222-2222-4222-8222-222222222222';
 
-function db({ rate = 5.42 as number | null, upsertError = null as unknown } = {}) {
-  const upsert = vi.fn(async () => { calls.push('upsert'); return { error: upsertError }; });
-  const rpc = vi.fn(async () => { calls.push('rpc'); return { error: null }; });
-  const settings = { select: () => ({ eq: () => ({ single: async () => ({ data: { usd_rate: rate }, error: null }) }) }) };
-  const client = { from: (t: string) => (t === 'variant_costs' ? { upsert } : settings), rpc };
+function db(error: unknown = null) {
+  const updates: Array<{ table: string; values: unknown; id: unknown }> = [];
+  const client = {
+    from: (table: string) => ({
+      update: (values: unknown) => ({
+        eq: async (_col: string, id: unknown) => { updates.push({ table, values, id }); return { error }; },
+      }),
+    }),
+  };
   createClient.mockResolvedValue(client);
-  return { upsert, rpc, client };
+  return updates;
 }
 
 beforeEach(() => {
-  calls.length = 0;
   requireUser.mockReset().mockResolvedValue({ id: 'u1' });
   createClient.mockReset();
-  refreshUsdRate.mockReset().mockImplementation(async () => { calls.push('refresh'); return 5.4; });
+  revalidatePath.mockReset();
 });
 
-describe('saveCosts', () => {
-  it('payload inválido não faz upsert', async () => {
-    const { upsert } = db();
-    const r = await saveCosts([
-      { variantId: 'nao-e-uuid', costUsdCents: 100, marginCents: 0 },
-      { variantId: ID, costUsdCents: -1, marginCents: 0 },
+describe('savePrices', () => {
+  it('grava o preço em varejo e atacado e põe na vitrine', async () => {
+    const updates = db();
+    expect(await savePrices([{ variantId: A, retailCents: 432300 }])).toEqual({ ok: true });
+    expect(updates).toEqual([
+      { table: 'variants', values: { retail_cents: 432300, wholesale_cents: 432300, priced: true }, id: A },
     ]);
+    expect(revalidatePath).toHaveBeenCalledWith('/', 'layout');
+  });
+
+  it('preço 0 (campo vazio) grava 0 e tira da vitrine', async () => {
+    const updates = db();
+    await savePrices([{ variantId: B, retailCents: 0 }]);
+    expect(updates[0].values).toEqual({ retail_cents: 0, wholesale_cents: 0, priced: false });
+  });
+
+  it('valor inválido não grava nada', async () => {
+    const updates = db();
+    const r = await savePrices([{ variantId: A, retailCents: 100 }, { variantId: B, retailCents: -1 }]);
     expect(r.ok).toBe(false);
-    expect(upsert).not.toHaveBeenCalled();
+    expect(updates).toEqual([]);
   });
 
-  it('margem 0 é gravada como 0', async () => {
-    const { upsert } = db();
-    expect(await saveCosts([{ variantId: ID, costUsdCents: 65000, marginCents: 0 }])).toEqual({ ok: true });
-    expect(upsert).toHaveBeenCalledWith(
-      [{ variant_id: ID, cost_usd_cents: 65000, margin_cents: 0 }], { onConflict: 'variant_id' });
+  it('exige login antes de gravar', async () => {
+    const updates = db();
+    requireUser.mockRejectedValue(new Error('redirect'));
+    await expect(savePrices([{ variantId: A, retailCents: 100 }])).rejects.toThrow('redirect');
+    expect(updates).toEqual([]);
   });
 
-  it('margem vazia é gravada como null', async () => {
-    const { upsert } = db();
-    await saveCosts([{ variantId: ID, costUsdCents: 65000, marginCents: null }]);
-    expect(upsert).toHaveBeenCalledWith(
-      [{ variant_id: ID, cost_usd_cents: 65000, margin_cents: null }], { onConflict: 'variant_id' });
-  });
-
-  it('sem cotação gravada, busca a cotação antes de recalcular', async () => {
-    const { client } = db({ rate: null });
-    expect(await saveCosts([{ variantId: ID, costUsdCents: 1, marginCents: 1 }])).toEqual({ ok: true });
-    expect(refreshUsdRate).toHaveBeenCalledWith(client);
-    expect(calls).toEqual(['upsert', 'refresh', 'rpc']);
-  });
-
-  it('primeira cotação falha: avisa que os produtos ficam fora da vitrine', async () => {
-    db({ rate: null });
-    refreshUsdRate.mockResolvedValue(null);
-    expect(await saveCosts([{ variantId: ID, costUsdCents: 1, marginCents: 1 }])).toEqual({
-      ok: false,
-      errors: { form: 'Custos salvos, mas a cotação do dólar não carregou. Os produtos ficam fora da vitrine até a cotação chegar. Tente salvar de novo.' },
-    });
-  });
-
-  it('primeira cotação chega: ok', async () => {
-    db({ rate: null });
-    refreshUsdRate.mockResolvedValue(5.4);
-    expect(await saveCosts([{ variantId: ID, costUsdCents: 1, marginCents: 1 }])).toEqual({ ok: true });
-  });
-
-  it('com cotação gravada, não busca de novo', async () => {
-    db({ rate: 5.42 });
-    await saveCosts([{ variantId: ID, costUsdCents: 1, marginCents: 1 }]);
-    expect(refreshUsdRate).not.toHaveBeenCalled();
-    expect(calls).toEqual(['upsert', 'rpc']);
-  });
-
-  it('erro no upsert devolve SAVE_FAILED e não recalcula', async () => {
-    const { rpc } = db({ upsertError: { message: 'x' } });
-    expect(await saveCosts([{ variantId: ID, costUsdCents: 1, marginCents: 1 }])).toEqual({
+  it('erro do banco devolve SAVE_FAILED e não revalida', async () => {
+    db({ message: 'x' });
+    expect(await savePrices([{ variantId: A, retailCents: 100 }])).toEqual({
       ok: false, errors: { form: 'Não foi possível salvar. Tente de novo.' },
     });
-    expect(rpc).not.toHaveBeenCalled();
+    expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

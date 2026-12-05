@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bannerSchema, categorySchema, costsSchema, isId, parseMoney, productSchema, settingsSchema, slugify, uniqueSlug, validateImageFile } from './validation';
+import { bannerSchema, categorySchema, isId, parseMoney, pricesSchema, productSchema, settingsSchema, slugify, uniqueSlug, validateImageFile } from './validation';
 
 const FOOTER = { hours: 'h', email: '', payment: 'p', shipping: 's', copyright: 'c' };
 
@@ -190,13 +190,13 @@ describe('isId', () => {
   });
 });
 
-describe('costsSchema', () => {
-  const row = (costUsdCents: number, marginCents: number) => [{ variantId: CAT, costUsdCents, marginCents }];
-  it('aceita até 99_999_999 em custo e margem', () => {
-    expect(costsSchema.safeParse(row(99_999_999, 99_999_999)).success).toBe(true);
+describe('pricesSchema', () => {
+  const row = (retailCents: unknown) => [{ variantId: CAT, retailCents }];
+  it('aceita de 0 a 99_999_999', () => {
+    expect(pricesSchema.safeParse(row(0)).success).toBe(true);
+    expect(pricesSchema.safeParse(row(99_999_999)).success).toBe(true);
   });
-  it('rejeita 100_000_000 (o preço calculado estouraria int4)', () => {
-    expect(costsSchema.safeParse(row(100_000_000, 0)).success).toBe(false);
-    expect(costsSchema.safeParse(row(0, 100_000_000)).success).toBe(false);
+  it('rejeita negativo, fração, vazio e acima do teto', () => {
+    for (const v of [-1, 1.5, null, 100_000_000]) expect(pricesSchema.safeParse(row(v)).success).toBe(false);
   });
 });
