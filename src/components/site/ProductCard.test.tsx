@@ -14,8 +14,8 @@ const product: Product = {
   images: ['/placeholders/phone-blue.svg'], badge: null, available: true, featured: true,
   pixPercent: 10, installments: 12, optionNames: ['Cor'],
   variants: [
-    { id: 'v1', optionValues: ['Azul'], retailCents: 967072, wholesaleCents: 899000, available: true },
-    { id: 'v2', optionValues: ['Preto'], retailCents: 967072, wholesaleCents: 899000, available: true },
+    { id: 'v1', optionValues: ['Azul'], retailCents: 967072, available: true },
+    { id: 'v2', optionValues: ['Preto'], retailCents: 967072, available: true },
   ],
 };
 
@@ -34,7 +34,7 @@ describe('ProductCard', () => {
   it('sem variações, "Comprar" adiciona 1 unidade e mostra "Ver carrinho"', () => {
     const perfume: Product = {
       ...product, slug: 'khamrah', name: 'Lattafa Khamrah EDP 100ml', optionNames: [],
-      variants: [{ id: 'v9', optionValues: [], retailCents: 34990, wholesaleCents: 21990, available: true }],
+      variants: [{ id: 'v9', optionValues: [], retailCents: 34990, available: true }],
     };
     render(<CartProvider><ProductCard product={perfume} /></CartProvider>);
     fireEvent.click(screen.getByRole('button', { name: 'Comprar' }));
@@ -48,8 +48,8 @@ describe('ProductCard', () => {
     const perfume: Product = {
       ...product, slug: 'khamrah', optionNames: [],
       variants: [
-        { id: 'esgotada', optionValues: [], retailCents: 34990, wholesaleCents: 21990, available: false },
-        { id: 'ok', optionValues: [], retailCents: 34990, wholesaleCents: 21990, available: true },
+        { id: 'esgotada', optionValues: [], retailCents: 34990, available: false },
+        { id: 'ok', optionValues: [], retailCents: 34990, available: true },
       ],
     };
     render(<CartProvider><ProductCard product={perfume} /></CartProvider>);

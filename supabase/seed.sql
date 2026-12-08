@@ -70,34 +70,34 @@ from (values
 ) as v(slug, url, position)
 join public.products p on p.slug = v.slug;
 
-insert into public.variants (product_id, option_values, retail_cents, wholesale_cents, available, position)
-select p.id, v.option_values, v.retail_cents, v.wholesale_cents, v.available, v.position
+insert into public.variants (product_id, option_values, retail_cents, available, position)
+select p.id, v.option_values, v.retail_cents, v.available, v.position
 from (values
-  ('iphone-17-pro', array['Azul', '256GB']::text[], 967072, 899000, true, 1),
-  ('iphone-17-pro', array['Azul', '512GB']::text[], 1117072, 1039000, true, 2),
-  ('iphone-17-pro', array['Prata', '256GB']::text[], 967072, 899000, true, 3),
-  ('iphone-17-pro', array['Prata', '512GB']::text[], 1117072, 1039000, true, 4),
-  ('iphone-17-pro-max', array['Vinho', '256GB']::text[], 1053599, 979000, true, 1),
-  ('iphone-17-pro-max', array['Vinho', '512GB']::text[], 1203599, 1119000, true, 2),
-  ('iphone-17-pro-max', array['Preto', '256GB']::text[], 1053599, 979000, true, 3),
-  ('iphone-17-pro-max', array['Preto', '512GB']::text[], 1203599, 1119000, true, 4),
-  ('macbook-air-m4-13', array[]::text[], 899990, 835000, true, 1),
-  ('playstation-5-slim', array[]::text[], 379990, 339000, true, 1),
-  ('xiaomi-15-ultra-512gb', array[]::text[], 642991, 589000, true, 1),
-  ('xiaomi-redmi-note-14-pro', array[]::text[], 189990, 159000, false, 1),
-  ('iphone-16', array['Rosa']::text[], 549990, 499000, true, 1),
-  ('iphone-16', array['Preto']::text[], 549990, 499000, true, 2),
-  ('macbook-pro-m4-14', array[]::text[], 1594979, 1490000, true, 1),
-  ('lattafa-khamrah-edp-100ml', array[]::text[], 34990, 21990, true, 1),
-  ('lattafa-asad-edp-100ml', array[]::text[], 28990, 17990, true, 1),
-  ('al-haramain-amber-oud-gold-120ml', array[]::text[], 59990, 42990, true, 1),
-  ('armaf-club-de-nuit-intense-105ml', array[]::text[], 37990, 25990, true, 1),
-  ('lattafa-yara-edp', array['30ml']::text[], 15990, 8990, true, 1),
-  ('lattafa-yara-edp', array['100ml']::text[], 27990, 16990, true, 2),
-  ('afnan-9pm-edp-100ml', array[]::text[], 32990, 20990, true, 1),
-  ('rasasi-hawas-for-him-100ml', array[]::text[], 45990, 31990, true, 1),
-  ('maison-alhambra-jean-lowe-100ml', array[]::text[], 25990, 15990, true, 1)
-) as v(slug, option_values, retail_cents, wholesale_cents, available, position)
+  ('iphone-17-pro', array['Azul', '256GB']::text[], 967072, true, 1),
+  ('iphone-17-pro', array['Azul', '512GB']::text[], 1117072, true, 2),
+  ('iphone-17-pro', array['Prata', '256GB']::text[], 967072, true, 3),
+  ('iphone-17-pro', array['Prata', '512GB']::text[], 1117072, true, 4),
+  ('iphone-17-pro-max', array['Vinho', '256GB']::text[], 1053599, true, 1),
+  ('iphone-17-pro-max', array['Vinho', '512GB']::text[], 1203599, true, 2),
+  ('iphone-17-pro-max', array['Preto', '256GB']::text[], 1053599, true, 3),
+  ('iphone-17-pro-max', array['Preto', '512GB']::text[], 1203599, true, 4),
+  ('macbook-air-m4-13', array[]::text[], 899990, true, 1),
+  ('playstation-5-slim', array[]::text[], 379990, true, 1),
+  ('xiaomi-15-ultra-512gb', array[]::text[], 642991, true, 1),
+  ('xiaomi-redmi-note-14-pro', array[]::text[], 189990, false, 1),
+  ('iphone-16', array['Rosa']::text[], 549990, true, 1),
+  ('iphone-16', array['Preto']::text[], 549990, true, 2),
+  ('macbook-pro-m4-14', array[]::text[], 1594979, true, 1),
+  ('lattafa-khamrah-edp-100ml', array[]::text[], 34990, true, 1),
+  ('lattafa-asad-edp-100ml', array[]::text[], 28990, true, 1),
+  ('al-haramain-amber-oud-gold-120ml', array[]::text[], 59990, true, 1),
+  ('armaf-club-de-nuit-intense-105ml', array[]::text[], 37990, true, 1),
+  ('lattafa-yara-edp', array['30ml']::text[], 15990, true, 1),
+  ('lattafa-yara-edp', array['100ml']::text[], 27990, true, 2),
+  ('afnan-9pm-edp-100ml', array[]::text[], 32990, true, 1),
+  ('rasasi-hawas-for-him-100ml', array[]::text[], 45990, true, 1),
+  ('maison-alhambra-jean-lowe-100ml', array[]::text[], 25990, true, 1)
+) as v(slug, option_values, retail_cents, available, position)
 join public.products p on p.slug = v.slug;
 
 insert into public.banners (image_desktop, image_mobile, alt, link, position, active) values

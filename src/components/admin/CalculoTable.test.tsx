@@ -8,13 +8,12 @@ vi.mock('@/app/admin/(painel)/calculo/actions', () => ({ savePrices: vi.fn(async
 afterEach(cleanup);
 beforeEach(() => vi.mocked(savePrices).mockClear());
 
-const row = (variantId: string, retailCents: number, wholesaleCents = retailCents): PriceRow => ({
-  variantId, productName: `Produto ${variantId.slice(0, 1)}`, variantLabel: 'Único', retailCents, wholesaleCents,
+const row = (variantId: string, retailCents: number): PriceRow => ({
+  variantId, productName: `Produto ${variantId.slice(0, 1)}`, variantLabel: 'Único', retailCents,
 });
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
-const input = (n: string) => screen.getByLabelText(`Varejo de Produto ${n} (Único)`) as HTMLInputElement;
-const wInput = (n: string) => screen.getByLabelText(`Atacado de Produto ${n} (Único)`) as HTMLInputElement;
+const input = (n: string) => screen.getByLabelText(`Preço de venda de Produto ${n} (Único)`) as HTMLInputElement;
 const save = () => fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
 
 describe('CalculoTable', () => {
@@ -29,26 +28,7 @@ describe('CalculoTable', () => {
     render(<CalculoTable rows={[row(A, 100), row(B, 0)]} />);
     fireEvent.change(input('2'), { target: { value: '1.234,56' } });
     save();
-    expect(savePrices).toHaveBeenCalledWith([{ variantId: B, retailCents: 123456, wholesaleCents: 0 }]);
-  });
-
-  it('mostra o atacado salvo, o varejo como dica quando vazio, e envia os dois', () => {
-    render(<CalculoTable rows={[row(A, 500, 400), row(B, 500, 0)]} />);
-    expect(wInput('1').value).toBe('4,00');
-    expect(wInput('2').value).toBe('');
-    expect(wInput('2').placeholder).toBe('5,00');
-    fireEvent.change(wInput('2'), { target: { value: '3,50' } });
-    expect(screen.getByText('1 alteração não salva')).toBeTruthy();
-    save();
-    expect(savePrices).toHaveBeenCalledWith([{ variantId: B, retailCents: 500, wholesaleCents: 350 }]);
-  });
-
-  it('atacado inválido não envia e avisa', () => {
-    render(<CalculoTable rows={[row(A, 100)]} />);
-    fireEvent.change(wInput('1'), { target: { value: 'abc' } });
-    save();
-    expect(savePrices).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toMatch(/inválidos/);
+    expect(savePrices).toHaveBeenCalledWith([{ variantId: B, retailCents: 123456 }]);
   });
 
   it('apagar o preço envia 0 (fora da vitrine)', () => {
@@ -56,7 +36,7 @@ describe('CalculoTable', () => {
     fireEvent.change(input('1'), { target: { value: '' } });
     expect(screen.getByText('fora da vitrine')).toBeTruthy();
     save();
-    expect(savePrices).toHaveBeenCalledWith([{ variantId: A, retailCents: 0, wholesaleCents: 100 }]);
+    expect(savePrices).toHaveBeenCalledWith([{ variantId: A, retailCents: 0 }]);
   });
 
   it('valor inválido não envia e avisa', () => {
@@ -73,7 +53,7 @@ describe('CalculoTable', () => {
     expect(screen.getByText('fora da vitrine')).toBeTruthy();
     fireEvent.change(input('2'), { target: { value: '1,00' } });
     save();
-    expect(savePrices).toHaveBeenCalledWith([{ variantId: B, retailCents: 100, wholesaleCents: 0 }]);
+    expect(savePrices).toHaveBeenCalledWith([{ variantId: B, retailCents: 100 }]);
   });
 
   it('filtros separam o que está na vitrine e mostram a contagem', () => {
@@ -82,6 +62,6 @@ describe('CalculoTable', () => {
     expect(screen.queryByText('fora da vitrine')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Fora da vitrine/ }));
     expect(screen.getByText('fora da vitrine')).toBeTruthy();
-    expect(screen.queryByLabelText('Varejo de Produto 1 (Único)')).toBeNull();
+    expect(screen.queryByLabelText('Preço de venda de Produto 1 (Único)')).toBeNull();
   });
 });

@@ -125,8 +125,7 @@ describe('saveProduct grava com segurança', () => {
     const update = db.calls.find((c) => c.table === 'variants' && c.op === 'update');
     const insert = db.calls.find((c) => c.table === 'variants' && c.op === 'insert');
     expect(update?.payload).not.toHaveProperty('retail_cents');
-    expect(update?.payload).not.toHaveProperty('wholesale_cents');
-    expect(insert?.payload).toMatchObject({ option_values: ['50ml'], retail_cents: 0, wholesale_cents: 0, product_id: ID });
+    expect(insert?.payload).toEqual({ option_values: ['50ml'], available: true, position: 1, retail_cents: 0, product_id: ID });
     expect(insert?.payload).not.toHaveProperty('priced');
   });
 });

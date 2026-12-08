@@ -3,7 +3,7 @@ import type { Product } from './types';
 import { clampQty, findVariant, isValueAvailable, optionValues, toCartLine } from './variants';
 
 const mk = (id: string, ov: string[], available = true) =>
-  ({ id, optionValues: ov, retailCents: 100, wholesaleCents: 80, available });
+  ({ id, optionValues: ov, retailCents: 100, available });
 const product: Product = {
   id: 'p1', slug: 'iphone', name: 'iPhone', description: '', categorySlug: 'iphone',
   images: ['/a.svg'], badge: null, available: true, featured: false,
@@ -40,7 +40,7 @@ describe('variants', () => {
     const line = toCartLine(product, product.variants[0], 2);
     expect(line).toMatchObject({
       variantId: 'v1', productId: 'p1', slug: 'iphone', name: 'iPhone', optionLabel: 'Azul, 256GB',
-      image: '/a.svg', retailCents: 100, wholesaleCents: 80, pixPercent: 10, installments: 12, qty: 2,
+      image: '/a.svg', retailCents: 100, pixPercent: 10, installments: 12, qty: 2,
     });
   });
 

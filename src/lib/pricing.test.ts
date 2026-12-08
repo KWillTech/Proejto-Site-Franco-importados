@@ -10,19 +10,10 @@ test('maxInstallments: menor entre os produtos; sem parcelas em algum ou carrinh
   expect(maxInstallments([iphone, khamrah])).toBe(1);
   expect(maxInstallments([])).toBe(1);
 });
-test('9 peças é varejo e avisa quanto falta', () => {
-  const s = summarize([{ ...khamrah, qty: 9 }]);
-  expect(s.channel).toBe('varejo'); expect(s.pieces).toBe(9); expect(s.missingForWholesale).toBe(1);
-  expect(s.totalCents).toBe(9 * 34990);
-});
-test('exatamente 10 peças já é atacado', () => {
-  const s = summarize([{ ...khamrah, qty: 10 }]);
-  expect(s.channel).toBe('atacado'); expect(s.missingForWholesale).toBe(0); expect(s.totalCents).toBe(10 * 21990);
-});
-test('10 peças somando produtos diferentes vira atacado para todos', () => {
+test('linha usa o preço de venda em qualquer quantidade', () => {
   const s = summarize([iphone, khamrah]);                       // 12 peças
-  expect(s.channel).toBe('atacado'); expect(s.missingForWholesale).toBe(0);
-  expect(s.lines[0].unitCents).toBe(899000); expect(s.lines[1].unitCents).toBe(21990);
-  expect(s.totalCents).toBe(2017900); expect(s.totalPixCents).toBe(1816110);
+  expect(s.pieces).toBe(12);
+  expect(s.lines[0].unitCents).toBe(967072); expect(s.lines[1].unitCents).toBe(34990);
+  expect(s.totalCents).toBe(2284044); expect(s.totalPixCents).toBe(2055640);
 });
-test('carrinho vazio', () => { const s = summarize([]); expect(s.pieces).toBe(0); expect(s.channel).toBe('varejo'); expect(s.missingForWholesale).toBe(10); expect(s.totalCents).toBe(0); });
+test('carrinho vazio', () => { const s = summarize([]); expect(s.pieces).toBe(0); expect(s.totalCents).toBe(0); });

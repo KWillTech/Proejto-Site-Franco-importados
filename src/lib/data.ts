@@ -22,7 +22,6 @@ export type ProductRow = {
     id: string;
     option_values: string[] | null;
     retail_cents: number;
-    wholesale_cents: number;
     available: boolean;
     priced: boolean;
     position: number;
@@ -37,7 +36,7 @@ type CategoryRow = {
 export const PRODUCT_SELECT =
   'id, slug, name, description, featured, available, badge, pix_percent, installments, option_names, ' +
   'categories(slug), product_images(url, position), ' +
-  'variants(id, option_values, retail_cents, wholesale_cents, available, priced, position)';
+  'variants(id, option_values, retail_cents, available, priced, position)';
 
 const CATEGORY_SELECT = 'id, name, slug, parent_id, home_card, home_card_image, home_card_tag';
 
@@ -62,7 +61,6 @@ function mapVariant(v: ProductRow['variants'][number]): Variant {
     id: v.id,
     optionValues: v.option_values ?? [],
     retailCents: v.retail_cents,
-    wholesaleCents: v.wholesale_cents,
     available: v.available,
   };
 }
@@ -91,15 +89,12 @@ export function forStorefront(row: ProductRow): Product | null {
   return variants.length ? mapProduct({ ...row, variants }) : null;
 }
 
-export function fromPrices(p: Product): { retailCents: number; wholesaleCents: number; hasRange: boolean } | null {
+export function fromPrices(p: Product): { retailCents: number; hasRange: boolean } | null {
   const open = p.variants.filter((v) => v.available);
   if (open.length === 0) return null;
   const retail = open.map((v) => v.retailCents);
-  const wholesale = open.map((v) => v.wholesaleCents);
   const minR = Math.min(...retail);
-  const minW = Math.min(...wholesale);
-  const hasRange = Math.max(...retail) !== minR || Math.max(...wholesale) !== minW;
-  return { retailCents: minR, wholesaleCents: minW, hasRange };
+  return { retailCents: minR, hasRange: Math.max(...retail) !== minR };
 }
 
 export function isSoldOut(p: Product): boolean {

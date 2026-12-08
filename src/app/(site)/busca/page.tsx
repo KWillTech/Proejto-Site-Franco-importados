@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ChannelToggle } from '@/components/site/ChannelToggle';
 import { ProductGrid } from '@/components/site/ProductGrid';
 import { searchProducts } from '@/lib/data';
 
@@ -19,10 +18,7 @@ async function SearchContent({ searchParams }: Pick<PageProps<'/busca'>, 'search
     <section className="container">
       <h1 className="sec-title">Resultados para &quot;{q}&quot;</h1>
       {products.length ? (
-        <>
-          <ChannelToggle />
-          <ProductGrid products={products} />
-        </>
+        <ProductGrid products={products} />
       ) : (
         <p className="center">
           Nenhum produto encontrado para &quot;{q}&quot;. <Link href="/">Voltar para a home</Link>

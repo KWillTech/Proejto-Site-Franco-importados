@@ -5,9 +5,9 @@ import { savePrices } from '@/app/admin/(painel)/calculo/actions';
 import { parseMoney } from '@/lib/validation';
 import c from './CalculoTable.module.css';
 
-export type PriceRow = { variantId: string; productName: string; variantLabel: string; retailCents: number; wholesaleCents: number };
+export type PriceRow = { variantId: string; productName: string; variantLabel: string; retailCents: number };
 
-// Chaves `r:id` (varejo) e `w:id` (atacado). Variação criada depois do primeiro render (revalidatePath) não tem entrada: vale ''.
+// Variação criada depois do primeiro render (revalidatePath) ainda não tem entrada no estado: vale ''.
 const toMoney = (cents: number) => (cents === 0 ? '' : (cents / 100).toFixed(2).replace('.', ','));
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 /** Vazio = 0 (fora da vitrine); texto que não é dinheiro = undefined (inválido). */
@@ -15,7 +15,7 @@ const read = (s: string) => (s.trim() === '' ? 0 : parseMoney(s) ?? undefined);
 type Filter = 'all' | 'on' | 'off';
 
 export function CalculoTable({ rows }: { rows: PriceRow[] }) {
-  const initial = () => Object.fromEntries(rows.flatMap((r) => [[`r:${r.variantId}`, toMoney(r.retailCents)], [`w:${r.variantId}`, toMoney(r.wholesaleCents)]]));
+  const initial = () => Object.fromEntries(rows.map((r) => [r.variantId, toMoney(r.retailCents)]));
   const [saved, setSaved] = useState<Record<string, string>>(initial);
   const [values, setValues] = useState<Record<string, string>>(initial);
   const [query, setQuery] = useState('');
@@ -25,13 +25,12 @@ export function CalculoTable({ rows }: { rows: PriceRow[] }) {
 
   const [filter, setFilter] = useState<Filter>('all');
 
-  const isDirty = (id: string) => ['r', 'w'].some((k) => (values[`${k}:${id}`] ?? '') !== (saved[`${k}:${id}`] ?? ''));
-  const priceOf = (id: string) => read(values[`r:${id}`] ?? '');
-  const wholesaleOf = (id: string) => read(values[`w:${id}`] ?? '');
+  const isDirty = (id: string) => (values[id] ?? '') !== (saved[id] ?? '');
+  const priceOf = (id: string) => read(values[id] ?? '');
   const isOn = (id: string) => (priceOf(id) ?? 0) > 0; // priced: mesma regra da action (preço > 0)
   const onCount = rows.filter((r) => isOn(r.variantId)).length;
   const pendingCount = rows.filter((r) => isDirty(r.variantId)).length;
-  const invalidCount = rows.reduce((n, r) => n + +(priceOf(r.variantId) === undefined) + +(wholesaleOf(r.variantId) === undefined), 0);
+  const invalidCount = rows.filter((r) => priceOf(r.variantId) === undefined).length;
 
   const q = fold(query.trim());
   const visible = rows.filter((r) => {
@@ -45,8 +44,8 @@ export function CalculoTable({ rows }: { rows: PriceRow[] }) {
     e.preventDefault();
     setOk(false);
     const payload = rows.filter((r) => isDirty(r.variantId))
-      .map((r) => ({ variantId: r.variantId, retailCents: priceOf(r.variantId), wholesaleCents: wholesaleOf(r.variantId) }));
-    if (payload.some((p) => p.retailCents === undefined || p.wholesaleCents === undefined)) {
+      .map((r) => ({ variantId: r.variantId, retailCents: priceOf(r.variantId) }));
+    if (payload.some((p) => p.retailCents === undefined)) {
       setErrors({ form: 'Corrija os valores inválidos. Use o formato 1.234,56.' });
       return;
     }
@@ -75,7 +74,7 @@ export function CalculoTable({ rows }: { rows: PriceRow[] }) {
     <form className={c.page} onSubmit={submit} noValidate>
       <header className={c.intro}>
         <h1>Cálculo</h1>
-        <p>Preço de varejo e de atacado de cada variação. Atacado vazio usa o preço de varejo. Sem varejo, o produto fica fora da vitrine.</p>
+        <p>Preço de venda de cada variação. Sem preço, o produto fica fora da vitrine.</p>
       </header>
 
       <div className={c.stats}>
@@ -102,12 +101,11 @@ export function CalculoTable({ rows }: { rows: PriceRow[] }) {
         <div className={c.tableWrap}>
           <table className={c.table}>
             <thead>
-              <tr><th>Produto</th><th>Variação</th><th className={c.right}>Varejo (R$)</th><th className={c.right}>Atacado (R$)</th></tr>
+              <tr><th>Produto</th><th>Variação</th><th className={c.right}>Preço de venda (R$)</th></tr>
             </thead>
             <tbody>
               {visible.map((r) => {
                 const price = priceOf(r.variantId);
-                const wholesale = wholesaleOf(r.variantId);
                 const name = `${r.productName} (${r.variantLabel})`;
                 return (
                   <tr key={r.variantId} className={isDirty(r.variantId) ? c.changed : undefined}>
@@ -118,16 +116,9 @@ export function CalculoTable({ rows }: { rows: PriceRow[] }) {
                         {!isOn(r.variantId) && price !== undefined && <span className={c.offPill}>fora da vitrine</span>}
                         <span className={`${c.money} ${price === undefined ? c.invalid : ''}`}>
                           <em>R$</em>
-                          <input value={values[`r:${r.variantId}`] ?? ''} onChange={(e) => set(`r:${r.variantId}`, e.target.value)} inputMode="decimal"
-                            placeholder="0,00" aria-label={`Varejo de ${name}`} aria-invalid={price === undefined} />
+                          <input value={values[r.variantId] ?? ''} onChange={(e) => set(r.variantId, e.target.value)} inputMode="decimal"
+                            placeholder="0,00" aria-label={`Preço de venda de ${name}`} aria-invalid={price === undefined} />
                         </span>
-                      </span>
-                    </td>
-                    <td className={c.right}>
-                      <span className={`${c.money} ${wholesale === undefined ? c.invalid : ''}`}>
-                        <em>R$</em>
-                        <input value={values[`w:${r.variantId}`] ?? ''} onChange={(e) => set(`w:${r.variantId}`, e.target.value)} inputMode="decimal"
-                          placeholder={toMoney(price ?? 0) || '0,00'} aria-label={`Atacado de ${name}`} aria-invalid={wholesale === undefined} />
                       </span>
                     </td>
                   </tr>

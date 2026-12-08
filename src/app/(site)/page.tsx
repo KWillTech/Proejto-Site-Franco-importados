@@ -1,6 +1,5 @@
 import { Benefits } from '@/components/site/Benefits';
 import { CategoryCards } from '@/components/site/CategoryCards';
-import { ChannelToggle } from '@/components/site/ChannelToggle';
 import { HeroSlider } from '@/components/site/HeroSlider';
 import { ProductGrid } from '@/components/site/ProductGrid';
 import { getActiveBanners, getFeaturedProducts, getHomeCards } from '@/lib/data';
@@ -16,7 +15,6 @@ export default async function Home() {
       <CategoryCards categories={cards} />
       <section className="container">
         <h2 className="sec-title">Lançamentos</h2>
-        <ChannelToggle />
         <ProductGrid products={products} />
       </section>
     </main>

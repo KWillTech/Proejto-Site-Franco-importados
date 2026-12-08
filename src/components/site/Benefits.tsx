@@ -1,4 +1,3 @@
-import { WHOLESALE_MIN_PIECES } from '@/lib/pricing';
 import styles from './Benefits.module.css';
 
 const ICON = { fill: 'none', stroke: '#95a5a6', strokeWidth: 4, 'aria-hidden': true } as const;
@@ -11,15 +10,6 @@ const ITEMS = [
       <svg viewBox="0 0 70 70" {...ICON}>
         <circle cx="35" cy="35" r="31" /><circle cx="27" cy="28" r="4" /><circle cx="43" cy="42" r="4" />
         <path d="M44 25L26 45" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    title: `Atacado a partir de ${WHOLESALE_MIN_PIECES} peças`,
-    text: 'Preço especial para revenda.',
-    icon: (
-      <svg viewBox="0 0 70 70" {...ICON}>
-        <circle cx="35" cy="35" r="31" /><rect x="19" y="24" width="32" height="22" rx="3" /><path d="M19 32h32M25 40h8" />
       </svg>
     ),
   },

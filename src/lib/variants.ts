@@ -24,7 +24,7 @@ export function toCartLine(p: Product, v: Variant, qty: number): CartLine {
   return {
     variantId: v.id, productId: p.id, slug: p.slug, name: p.name,
     optionLabel: v.optionValues.join(', '), image: p.images[0] ?? null,
-    retailCents: v.retailCents, wholesaleCents: v.wholesaleCents,
+    retailCents: v.retailCents,
     pixPercent: p.pixPercent, installments: p.installments, qty,
   };
 }

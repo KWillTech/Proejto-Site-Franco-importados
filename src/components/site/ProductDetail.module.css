@@ -9,28 +9,7 @@
   margin: 0 0 16px;
 }
 .prices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
   margin-bottom: 20px;
-}
-.price {
-  border: 0.8px solid var(--gray);
-  border-radius: 14px;
-  padding: 12px;
-  opacity: 0.7;
-}
-.price.current {
-  border: 2px solid var(--navy);
-  opacity: 1;
-}
-.tag {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--navy);
-  margin-bottom: 4px;
 }
 .soldout {
   display: inline-block;

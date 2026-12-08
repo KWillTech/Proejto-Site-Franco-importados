@@ -21,7 +21,7 @@ const khamrah: CartLine = { ...khamrahBase, variantId: '22222222-2222-4222-8222-
 // Variante e produto "do banco" equivalentes a uma linha do carrinho.
 function freshOf(l: CartLine, over: Partial<Variant> = {}): { variant: Variant; product: Product } {
   const variant: Variant = { id: l.variantId, optionValues: l.optionLabel ? l.optionLabel.split(', ') : [],
-    retailCents: l.retailCents, wholesaleCents: l.wholesaleCents, available: true, ...over };
+    retailCents: l.retailCents, available: true, ...over };
   return { variant, product: {
     id: l.productId, slug: l.slug, name: l.name, description: '', categorySlug: 'x', images: [], badge: null,
     available: true, featured: false, pixPercent: l.pixPercent, installments: l.installments,
@@ -37,21 +37,11 @@ function renderCart(lines: CartLine[], whatsappNumber = '(62) 99999-0000') {
 }
 
 describe('CartView', () => {
-  it('com 7 peças avisa que faltam 3', () => {
-    renderCart([{ ...khamrah, qty: 7 }]);
-    expect(screen.getByText('Faltam 3 peças para o preço de atacado')).toBeTruthy();
-    expect(screen.getByText('Varejo')).toBeTruthy();
-  });
-
-  it('com 9 peças avisa que falta 1', () => {
-    renderCart([{ ...khamrah, qty: 9 }]);
-    expect(screen.getByText('Falta 1 peça para o preço de atacado')).toBeTruthy();
-  });
-
-  it('com 10 peças aplica o atacado', () => {
-    renderCart([{ ...khamrah, qty: 10 }]);
-    expect(screen.getByText('Preço de atacado aplicado')).toBeTruthy();
-    expect(screen.getByText('Atacado')).toBeTruthy();
+  it('resumo mostra peças e total pelo preço de venda, sem tipo de pedido', () => {
+    const { container } = renderCart([{ ...khamrah, qty: 10 }]);
+    expect(screen.getByText('R$ 349,90 cada')).toBeTruthy();
+    expect(screen.getAllByText('R$ 3.499,00').length).toBeGreaterThan(0);
+    expect(container.querySelector('aside')?.textContent).not.toMatch(/Tipo|atacado|varejo/i);
   });
 
   it('com número de WhatsApp inválido, "Enviar pedido" fica desabilitado com explicação', () => {

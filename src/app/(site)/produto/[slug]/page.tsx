@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { ChannelToggle } from '@/components/site/ChannelToggle';
 import { ProductDetail } from '@/components/site/ProductDetail';
 import { getFeaturedProducts, getProductBySlug } from '@/lib/data';
 
@@ -38,7 +37,6 @@ export default async function ProductPage({ params }: PageProps<'/produto/[slug]
   return (
     <main className="page-main">
       <section className="container">
-        <ChannelToggle />
         <ProductDetail product={product} />
       </section>
     </main>

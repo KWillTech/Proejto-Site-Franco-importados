@@ -3,7 +3,7 @@
 -- Independente do catalogo_perfumaria.sql: pode rodar antes ou depois dele. Não apaga nada.
 -- Rode inteiro no SQL Editor do Supabase, DEPOIS da 0003_subcategorias.sql, UMA vez só: a subcategoria
 -- é criada se não existir, mas o segundo insert dos produtos falha por slug repetido (a transação desfaz tudo).
--- Preço de varejo = atacado = preço "À VISTA (DINHEIRO/PIX)" do catálogo, em centavos; pix_percent nulo
+-- Preço de venda = preço "À VISTA (DINHEIRO/PIX)" do catálogo, em centavos; pix_percent nulo
 -- (sem desconto no Pix na vitrine), parcelamento em até 12x. As fotos ficam em public/produtos e vão no deploy.
 -- A vitrine tem cache: pode levar até ~15 min (ou um novo deploy) para mostrar os produtos.
 
@@ -41,8 +41,8 @@ insert into public.products (category_id, name, slug, description, featured, ava
 select c.id, n.name, n.slug, n.description, false, true, null, 12, '{}'
 from novos n cross join public.categories c where c.slug = 'perfumes-arabes-corpo-e-cabelo';
 
-insert into public.variants (product_id, option_values, retail_cents, wholesale_cents, available, position)
-select p.id, '{}', n.cents, n.cents, true, 0
+insert into public.variants (product_id, option_values, retail_cents, available, position)
+select p.id, '{}', n.cents, true, 0
 from novos n join public.products p on p.slug = n.slug;
 
 insert into public.product_images (product_id, url, position)

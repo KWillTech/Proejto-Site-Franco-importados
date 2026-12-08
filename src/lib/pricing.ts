@@ -1,6 +1,4 @@
-import type { CartLine, CartSummary, Channel, PricedLine } from './types';
-
-export const WHOLESALE_MIN_PIECES = 10;
+import type { CartLine, CartSummary, PricedLine } from './types';
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -18,28 +16,19 @@ export function maxInstallments(lines: { installments: number | null }[]): numbe
   return lines.length ? Math.min(...lines.map((l) => l.installments ?? 1)) : 1;
 }
 
-export function unitCents(p: { retailCents: number; wholesaleCents: number }, channel: Channel): number {
-  return channel === 'atacado' ? p.wholesaleCents : p.retailCents;
-}
-
 export function summarize(lines: CartLine[]): CartSummary {
   const pieces = lines.reduce((sum, l) => sum + l.qty, 0);
-  const channel: Channel = pieces >= WHOLESALE_MIN_PIECES ? 'atacado' : 'varejo';
-
   const priced: PricedLine[] = lines.map((l) => {
-    const unit = unitCents(l, channel);
     return {
       ...l,
-      unitCents: unit,
-      subtotalCents: unit * l.qty,
-      subtotalPixCents: pixCents(unit, l.pixPercent) * l.qty,
+      unitCents: l.retailCents,
+      subtotalCents: l.retailCents * l.qty,
+      subtotalPixCents: pixCents(l.retailCents, l.pixPercent) * l.qty,
     };
   });
 
   return {
-    channel,
     pieces,
-    missingForWholesale: Math.max(0, WHOLESALE_MIN_PIECES - pieces),
     lines: priced,
     totalCents: priced.reduce((sum, l) => sum + l.subtotalCents, 0),
     totalPixCents: priced.reduce((sum, l) => sum + l.subtotalPixCents, 0),

@@ -2,7 +2,7 @@
 -- Masculino / Feminino / Unissex de "Perfumaria" (slugs perfumes-arabes-masculino / -feminino / -unissex).
 -- Rode inteiro no SQL Editor do Supabase, DEPOIS da 0003_subcategorias.sql.
 -- ATENÇÃO: APAGA os 8 perfumes de exemplo (com variações e fotos deles, por cascade). Eletrônicos não são tocados.
--- Preço de varejo = atacado = preço "À VISTA (DINHEIRO/PIX)" do catálogo, em centavos. pix_percent fica nulo
+-- Preço de venda = preço "À VISTA (DINHEIRO/PIX)" do catálogo, em centavos. pix_percent fica nulo
 -- (o à vista já é o preço, então a vitrine não mostra desconto no Pix) e o parcelamento é "em até 12x".
 -- As fotos ficam em public/produtos e vão no deploy do app. A vitrine tem cache: pode levar até ~15 min
 -- (ou um novo deploy) para mostrar os produtos.
@@ -116,8 +116,8 @@ insert into public.products (category_id, name, slug, description, featured, ava
 select c.id, n.name, n.slug, n.description, false, true, null, 12, '{}'
 from novos n join public.categories c on c.slug = n.cat_slug;
 
-insert into public.variants (product_id, option_values, retail_cents, wholesale_cents, available, position)
-select p.id, '{}', n.cents, n.cents, true, 0
+insert into public.variants (product_id, option_values, retail_cents, available, position)
+select p.id, '{}', n.cents, true, 0
 from novos n join public.products p on p.slug = n.slug;
 
 insert into public.product_images (product_id, url, position)
