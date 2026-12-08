@@ -140,5 +140,4 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 export const pricesSchema = z.array(z.object({
   variantId: z.string().regex(UUID, 'Variação inválida.'),
   retailCents: z.number().int().min(0, 'Valor inválido.').max(99_999_999, 'Valor inválido.'),
-  wholesaleCents: z.number().int().min(0, 'Valor inválido.').max(99_999_999, 'Valor inválido.'),
 })).max(2000);

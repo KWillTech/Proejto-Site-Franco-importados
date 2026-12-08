@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { ChannelToggle } from '@/components/site/ChannelToggle';
 import { ProductGrid } from '@/components/site/ProductGrid';
 import { filterBySub, getMenuCategories, getProductsByCategory } from '@/lib/data';
 import styles from './page.module.css';
@@ -39,7 +38,6 @@ async function CategoryContent({ params, searchParams }: PageProps<'/categoria/[
   return (
     <section className="container">
       <h1 className="sec-title">{data.parent ? `${data.parent.name} › ${name}` : name}</h1>
-      <ChannelToggle />
       {data.subcategories.length > 0 && (
         <nav className={styles.subs} aria-label="Subcategorias">
           <Link href={`/categoria/${slug}`} aria-current={active ? undefined : 'page'}>Todos</Link>

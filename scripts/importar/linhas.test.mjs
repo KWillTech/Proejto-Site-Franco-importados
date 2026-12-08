@@ -62,8 +62,8 @@ describe('linhas', () => {
       { option_values: ['Branco'], cost_usd_cents: 120000 },
     ] });
     expect(variantRows(it2, 'p1')).toEqual([
-      { product_id: 'p1', option_values: ['Preto'], position: 0, available: true, retail_cents: 0, wholesale_cents: 0 },
-      { product_id: 'p1', option_values: ['Branco'], position: 1, available: true, retail_cents: 0, wholesale_cents: 0 },
+      { product_id: 'p1', option_values: ['Preto'], position: 0, available: true, retail_cents: 0 },
+      { product_id: 'p1', option_values: ['Branco'], position: 1, available: true, retail_cents: 0 },
     ]);
     // O banco pode devolver fora de ordem: o custo segue a posição, não o índice da resposta.
     expect(costRows(it2, [{ id: 'v2', position: 1 }, { id: 'v1', position: 0 }])).toEqual([

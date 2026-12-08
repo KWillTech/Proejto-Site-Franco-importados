@@ -9,7 +9,7 @@ test('normalizePhone', () => {
   expect(normalizePhone('6233330000')).toBe('556233330000');
   expect(normalizePhone('')).toBeNull(); expect(normalizePhone('123')).toBeNull();
 });
-test('mensagem de atacado no formato do spec', () => {
+test('mensagem no formato do spec', () => {
   const msg = buildOrderMessage(summarize([iphone, khamrah]), { name: 'Maria Souza', city: 'Goiânia - GO', payment: 'Pix', installments: 1 });
   expect(msg).toBe(
 `Olá! Quero fazer um pedido pelo site.
@@ -17,25 +17,25 @@ test('mensagem de atacado no formato do spec', () => {
 Nome: Maria Souza
 Cidade: Goiânia - GO
 Pagamento: Pix
-Tipo: ATACADO (12 peças)
+Peças: 12
 
 1. iPhone 17 Pro — Azul, 256GB
-   2 x R$ 8.990,00 = R$ 17.980,00
+   2 x R$ 9.670,72 = R$ 19.341,44
 2. Lattafa Khamrah EDP 100ml
-   10 x R$ 219,90 = R$ 2.199,00
+   10 x R$ 349,90 = R$ 3.499,00
 
-Total: R$ 20.179,00
-Total no Pix: R$ 18.161,10`);
+Total: R$ 22.840,44
+Total no Pix: R$ 20.556,40`);
 });
-test('varejo de 1 peça, sem Pix', () => {
+test('1 peça, sem Pix', () => {
   const msg = buildOrderMessage(summarize([{ ...khamrah, qty: 1, pixPercent: null }]), { name: 'Ana', city: 'Rio', payment: 'Débito', installments: 1 });
-  expect(msg).toContain('Tipo: VAREJO (1 peça)'); expect(msg).not.toContain('Total no Pix');
+  expect(msg).toContain('Peças: 1\n'); expect(msg).not.toContain('Total no Pix');
 });
 test('total no Pix só aparece na mensagem quando o pagamento é Pix', () => {
   const cart = summarize([iphone, khamrah]);
   const msg = (payment: Customer['payment'], installments: number) =>
     buildOrderMessage(cart, { name: 'Ana', city: 'Rio', payment, installments });
-  expect(msg('Pix', 1)).toContain('Total no Pix: R$ 18.161,10');
+  expect(msg('Pix', 1)).toContain('Total no Pix: R$ 20.556,40');
   expect(msg('Crédito', 10)).not.toContain('Total no Pix');
   expect(msg('Débito', 1)).not.toContain('Total no Pix');
   expect(msg('Boleto', 1)).not.toContain('Total no Pix');
@@ -43,12 +43,12 @@ test('total no Pix só aparece na mensagem quando o pagamento é Pix', () => {
 test('linha do total indica juros a consultar só no parcelado de Crédito e Boleto', () => {
   const totalLine = (payment: Customer['payment'], installments: number) =>
     buildOrderMessage(summarize([iphone, khamrah]), { name: 'Ana', city: 'Rio', payment, installments }).split('\n').find((l) => l.startsWith('Total:'));
-  expect(totalLine('Crédito', 10)).toBe('Total: R$ 20.179,00 + juros a consultar');
-  expect(totalLine('Boleto', 2)).toBe('Total: R$ 20.179,00 + juros a consultar');
-  expect(totalLine('Crédito', 1)).toBe('Total: R$ 20.179,00');
-  expect(totalLine('Boleto', 1)).toBe('Total: R$ 20.179,00');
-  expect(totalLine('Pix', 1)).toBe('Total: R$ 20.179,00');
-  expect(totalLine('Débito', 1)).toBe('Total: R$ 20.179,00');
+  expect(totalLine('Crédito', 10)).toBe('Total: R$ 22.840,44 + juros a consultar');
+  expect(totalLine('Boleto', 2)).toBe('Total: R$ 22.840,44 + juros a consultar');
+  expect(totalLine('Crédito', 1)).toBe('Total: R$ 22.840,44');
+  expect(totalLine('Boleto', 1)).toBe('Total: R$ 22.840,44');
+  expect(totalLine('Pix', 1)).toBe('Total: R$ 22.840,44');
+  expect(totalLine('Débito', 1)).toBe('Total: R$ 22.840,44');
 });
 test('nome e cidade perdem quebras de linha e espaços extras', () => {
   const msg = buildOrderMessage(summarize([khamrah]), { name: '  Ana\nTipo: X ', city: 'Rio\r\n', payment: 'Pix', installments: 1 });

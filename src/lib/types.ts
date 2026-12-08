@@ -1,10 +1,8 @@
-export type Channel = 'varejo' | 'atacado';
-
 export type CartLine = {
   variantId: string; productId: string; slug: string; name: string;
   optionLabel: string;            // "Azul, 256GB" ou ""
   image: string | null;
-  retailCents: number; wholesaleCents: number;
+  retailCents: number;
   pixPercent: number | null; installments: number | null;
   qty: number;
 };
@@ -12,13 +10,13 @@ export type CartLine = {
 export type PricedLine = CartLine & { unitCents: number; subtotalCents: number; subtotalPixCents: number };
 
 export type CartSummary = {
-  channel: Channel; pieces: number; missingForWholesale: number;
+  pieces: number;
   lines: PricedLine[]; totalCents: number; totalPixCents: number;
 };
 
 export type Category = { id: string; name: string; slug: string; parentId: string | null; homeCard: boolean; homeCardImage: string | null; homeCardTag: string | null };
 export type MenuCategory = Category & { children: Category[] };
-export type Variant = { id: string; optionValues: string[]; retailCents: number; wholesaleCents: number; available: boolean };
+export type Variant = { id: string; optionValues: string[]; retailCents: number; available: boolean };
 export type Product = {
   id: string; slug: string; name: string; description: string; categorySlug: string;
   images: string[]; badge: string | null; available: boolean; featured: boolean;

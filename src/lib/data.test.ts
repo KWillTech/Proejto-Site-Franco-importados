@@ -12,14 +12,14 @@ const row = (over: Partial<ProductRow> = {}): ProductRow => ({
     { url: '/a.svg', position: 1 },
   ],
   variants: [
-    { id: 'v2', option_values: ['Preto'], retail_cents: 1100, wholesale_cents: 900, available: true, priced: true, position: 2 },
-    { id: 'v1', option_values: ['Azul'], retail_cents: 1000, wholesale_cents: 800, available: true, priced: true, position: 1 },
+    { id: 'v2', option_values: ['Preto'], retail_cents: 1100, available: true, priced: true, position: 2 },
+    { id: 'v1', option_values: ['Azul'], retail_cents: 1000, available: true, priced: true, position: 1 },
   ],
   ...over,
 });
 
 const v = (over: Partial<Variant> = {}): Variant => ({
-  id: 'v', optionValues: [], retailCents: 1000, wholesaleCents: 800, available: true, ...over,
+  id: 'v', optionValues: [], retailCents: 1000, available: true, ...over,
 });
 const prod = (variants: Variant[], over: Partial<Product> = {}): Product => ({
   ...mapProduct(row()), variants, ...over,
@@ -31,7 +31,7 @@ describe('mapProduct', () => {
     expect(p.images).toEqual(['/a.svg', '/b.svg']);
     expect(p.variants.map((x) => x.id)).toEqual(['v1', 'v2']);
     expect(p.variants[0]).toEqual({
-      id: 'v1', optionValues: ['Azul'], retailCents: 1000, wholesaleCents: 800, available: true,
+      id: 'v1', optionValues: ['Azul'], retailCents: 1000, available: true,
     });
     expect(p.categorySlug).toBe('iphone');
     expect(p.pixPercent).toBe(10);
@@ -62,11 +62,11 @@ describe('forStorefront', () => {
 describe('fromPrices', () => {
   it('devolve o menor preço entre as variantes disponíveis, com hasRange', () => {
     const p = prod([
-      v({ retailCents: 2000, wholesaleCents: 1500 }),
-      v({ retailCents: 1000, wholesaleCents: 900 }),
-      v({ retailCents: 500, wholesaleCents: 400, available: false }),
+      v({ retailCents: 2000 }),
+      v({ retailCents: 1000 }),
+      v({ retailCents: 500, available: false }),
     ]);
-    expect(fromPrices(p)).toEqual({ retailCents: 1000, wholesaleCents: 900, hasRange: true });
+    expect(fromPrices(p)).toEqual({ retailCents: 1000, hasRange: true });
   });
   it('hasRange é false quando os preços são iguais', () => {
     expect(fromPrices(prod([v(), v()]))?.hasRange).toBe(false);

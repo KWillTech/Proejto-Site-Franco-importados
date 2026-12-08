@@ -17,7 +17,7 @@ HTMLDialogElement.prototype.close = function () {
 const product: Product = {
   id: 'p2', slug: 'khamrah', name: 'Lattafa Khamrah EDP 100ml', description: '', categorySlug: 'perfumes',
   images: [], badge: null, available: true, featured: false, pixPercent: 10, installments: null, optionNames: [],
-  variants: [{ id: 'v9', optionValues: [], retailCents: 34990, wholesaleCents: 21990, available: true }],
+  variants: [{ id: 'v9', optionValues: [], retailCents: 34990, available: true }],
 };
 
 describe('QuickView', () => {

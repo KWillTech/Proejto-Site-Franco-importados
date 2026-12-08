@@ -6,7 +6,7 @@ import { refreshCart } from '@/app/(site)/carrinho/actions';
 import card from '@/components/site/ProductCard.module.css';
 import { QuantityInput } from '@/components/site/QuantityInput';
 import { reconcileCart, UUID } from '@/lib/cart';
-import { formatBRL, maxInstallments, WHOLESALE_MIN_PIECES } from '@/lib/pricing';
+import { formatBRL, maxInstallments } from '@/lib/pricing';
 import { buildOrderMessage, normalizePhone, whatsappUrl, type Customer } from '@/lib/whatsapp';
 import { readCart, useCart } from './CartProvider';
 import styles from './CartView.module.css';
@@ -30,11 +30,6 @@ function loadCustomer(): Customer {
   } catch {
     return { name: '', city: '', payment: '', installments: 1 };
   }
-}
-
-function wholesaleNote(missing: number): string {
-  if (missing === 0) return 'Preço de atacado aplicado';
-  return missing === 1 ? 'Falta 1 peça para o preço de atacado' : `Faltam ${missing} peças para o preço de atacado`;
 }
 
 export function CartView({ whatsappNumber }: { whatsappNumber: string }) {
@@ -133,14 +128,7 @@ export function CartView({ whatsappNumber }: { whatsappNumber: string }) {
           </ul>
           <aside className={styles.summary}>
             <h2 className={styles.sumTitle}>Resumo do pedido</h2>
-            <div className={styles.progress}>
-              <p className={styles.note}>{wholesaleNote(summary.missingForWholesale)}</p>
-              <div className={styles.track} aria-hidden="true">
-                <i style={{ width: `${Math.min(100, (summary.pieces / WHOLESALE_MIN_PIECES) * 100)}%` }} />
-              </div>
-            </div>
             <dl>
-              <dt>Tipo</dt><dd>{summary.channel === 'atacado' ? 'Atacado' : 'Varejo'}</dd>
               <dt>Peças</dt><dd>{summary.pieces}</dd>
               <dt>Total</dt><dd className={styles.total}>{formatBRL(summary.totalCents)}</dd>
               {summary.totalPixCents !== summary.totalCents && (

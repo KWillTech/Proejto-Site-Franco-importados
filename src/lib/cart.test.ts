@@ -34,7 +34,7 @@ describe('cartReducer', () => {
 });
 
 const variant = (id: string, over: Partial<Variant> = {}): Variant => ({
-  id, optionValues: [], retailCents: 34990, wholesaleCents: 21990, available: true, ...over,
+  id, optionValues: [], retailCents: 34990, available: true, ...over,
 });
 const product = (variants: Variant[], over: Partial<Product> = {}): Product => ({
   id: 'p2', slug: 'khamrah', name: 'Lattafa Khamrah EDP 100ml', description: '', categorySlug: 'perfumes',
@@ -66,10 +66,10 @@ describe('reconcileCart', () => {
   });
 
   it('preço diferente é atualizado, priceChanged é true e a quantidade é preservada', () => {
-    const v = variant('v2', { retailCents: 39990, wholesaleCents: 25990 });
+    const v = variant('v2', { retailCents: 39990 });
     const r = reconcileCart([{ ...khamrah, qty: 7 }], [{ variant: v, product: product([v]) }]);
     expect(r.priceChanged).toBe(true);
-    expect(r.lines[0]).toMatchObject({ retailCents: 39990, wholesaleCents: 25990, qty: 7 });
+    expect(r.lines[0]).toMatchObject({ retailCents: 39990, qty: 7 });
     expect(r.removed).toEqual([]);
   });
 
@@ -96,11 +96,15 @@ describe('parseCart', () => {
 
   it('linha com valores fora da faixa é descartada', () => {
     const bad: Array<Partial<typeof iphone>> = [
-      { retailCents: -1 }, { wholesaleCents: 1.5 }, { pixPercent: 0 }, { pixPercent: 101 },
+      { retailCents: -1 }, { retailCents: 1.5 }, { pixPercent: 0 }, { pixPercent: 101 },
       { installments: 0 }, { installments: 2.5 },
     ];
     for (const over of bad) expect(parseCart(JSON.stringify([khamrah, { ...iphone, ...over }]))).toEqual([khamrah]);
     expect(parseCart(JSON.stringify([{ ...iphone, pixPercent: 100, installments: 1, retailCents: 0 }]))).toHaveLength(1);
+  });
+
+  it('carrinho antigo com wholesaleCents (qualquer valor) continua válido', () => {
+    expect(parseCart(JSON.stringify([{ ...iphone, wholesaleCents: 899000 }, { ...khamrah, wholesaleCents: 'x' }]))).toHaveLength(2);
   });
 
   it('quantidade gravada inválida é corrigida para 1..999', () => {

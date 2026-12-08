@@ -39,7 +39,7 @@ export function reconcileCart(lines: CartLine[], fresh: Array<{ variant: Variant
       continue;
     }
     const next = toCartLine(f.product, f.variant, l.qty);
-    if (next.retailCents !== l.retailCents || next.wholesaleCents !== l.wholesaleCents || next.pixPercent !== l.pixPercent) {
+    if (next.retailCents !== l.retailCents || next.pixPercent !== l.pixPercent) {
       priceChanged = true;
     }
     out.push(next);
@@ -53,7 +53,7 @@ const isLine = (l: unknown): l is CartLine => {
   const x = l as Record<string, unknown>;
   return typeof x === 'object' && x !== null
     && ['variantId', 'productId', 'slug', 'name', 'optionLabel'].every((k) => typeof x[k] === 'string')
-    && cents(x.retailCents) && cents(x.wholesaleCents)
+    && cents(x.retailCents)
     && (x.image === null || typeof x.image === 'string')
     && (x.pixPercent === null || (typeof x.pixPercent === 'number' && x.pixPercent > 0 && x.pixPercent <= 100))
     && (x.installments === null || (Number.isInteger(x.installments) && (x.installments as number) >= 1));

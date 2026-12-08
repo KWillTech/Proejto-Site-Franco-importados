@@ -33,9 +33,6 @@ export function lineLabel(l: { name: string; optionLabel: string }): string {
 }
 
 export function buildOrderMessage(summary: CartSummary, customer: Customer): string {
-  const tipo = summary.channel === 'atacado' ? 'ATACADO' : 'VAREJO';
-  const peças = summary.pieces === 1 ? 'peça' : 'peças';
-
   const items = summary.lines.flatMap((l, i) => {
     const title = `${i + 1}. ${lineLabel(l)}`;
     const detail = `   ${l.qty} x ${formatBRL(l.unitCents)} = ${formatBRL(l.subtotalCents)}`;
@@ -50,7 +47,7 @@ export function buildOrderMessage(summary: CartSummary, customer: Customer): str
     `Nome: ${clean(customer.name)}`,
     `Cidade: ${clean(customer.city)}`,
     ...(customer.payment ? [`Pagamento: ${paymentLine(customer)}`] : []),
-    `Tipo: ${tipo} (${summary.pieces} ${peças})`,
+    `Peças: ${summary.pieces}`,
     '',
     ...items,
     '',

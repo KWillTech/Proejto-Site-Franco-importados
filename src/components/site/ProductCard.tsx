@@ -6,7 +6,6 @@ import { AddedToCart, useCart } from '@/components/cart/CartProvider';
 import { fromPrices, isSoldOut } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { findVariant, toCartLine } from '@/lib/variants';
-import { useChannel } from './ChannelProvider';
 import { PriceBlock } from './PriceBlock';
 import { QuickView } from './QuickView';
 import styles from './ProductCard.module.css';
@@ -19,7 +18,6 @@ function Badge({ text }: { text: string }) {
 }
 
 export function ProductCard({ product }: { product: Product }) {
-  const { channel } = useChannel();
   const { dispatch } = useCart();
   const [quick, setQuick] = useState(false);
   const [added, setAdded] = useState(false);
@@ -43,9 +41,9 @@ export function ProductCard({ product }: { product: Product }) {
       <div className={styles.desc}>
         <div className={styles.name}>{product.name}</div>
         {prices && (
-          <PriceBlock retailCents={prices.retailCents} wholesaleCents={prices.wholesaleCents}
+          <PriceBlock retailCents={prices.retailCents}
             pixPercent={product.pixPercent} installments={product.installments}
-            channel={channel} from={prices.hasRange} />
+            from={prices.hasRange} />
         )}
         <div className={styles.actions}>
           {/* Com variações, "Comprar" leva à escolha na página; sem variações, adiciona 1 unidade. */}

@@ -84,7 +84,7 @@ export async function saveProduct(id: string | null, input: unknown): Promise<Re
     // id de outro produto (cliente adulterado) não está em kept: vira variação nova deste produto.
     const { error } = v.id && kept.has(v.id)
       ? await supabase.from('variants').update(values).eq('id', v.id).eq('product_id', productId)
-      : await supabase.from('variants').insert({ ...values, retail_cents: 0, wholesale_cents: 0, product_id: productId });
+      : await supabase.from('variants').insert({ ...values, retail_cents: 0, product_id: productId });
     if (error) return fail('gravar variação', error);
   }
 

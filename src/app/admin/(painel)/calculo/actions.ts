@@ -12,11 +12,11 @@ export async function savePrices(input: unknown): Promise<Result> {
   const parsed = pricesSchema.safeParse(input);
   if (!parsed.success) return { ok: false, errors: fieldErrors(parsed.error) };
   const supabase = await createClient();
-  // Atacado 0 (vazio) = mesmo valor do varejo, pois a vitrine lê wholesale_cents direto. Varejo 0 = fora da vitrine.
+  // Preço 0 = fora da vitrine.
   // shortcut: um update por variação alterada, trocar por RPC em lote se o envio ficar lento
   for (const r of parsed.data) {
     const { error } = await supabase.from('variants')
-      .update({ retail_cents: r.retailCents, wholesale_cents: r.wholesaleCents || r.retailCents, priced: r.retailCents > 0 })
+      .update({ retail_cents: r.retailCents, priced: r.retailCents > 0 })
       .eq('id', r.variantId);
     if (error) return SAVE_FAILED;
   }

@@ -5,7 +5,6 @@ import { AddedToCart, useCart } from '@/components/cart/CartProvider';
 import { fromPrices, isSoldOut } from '@/lib/data';
 import type { Product } from '@/lib/types';
 import { clampQty, findVariant, toCartLine } from '@/lib/variants';
-import { useChannel } from './ChannelProvider';
 import { Gallery } from './Gallery';
 import { PriceBlock } from './PriceBlock';
 import styles from './ProductDetail.module.css';
@@ -13,7 +12,6 @@ import { QuantityInput } from './QuantityInput';
 import { VariantPicker } from './VariantPicker';
 
 export function ProductDetail({ product }: { product: Product }) {
-  const { channel } = useChannel();
   const { dispatch } = useCart();
   const [added, setAdded] = useState(false);
   const [selected, setSelected] = useState<(string | null)[]>(() => product.optionNames.map(() => null));
@@ -32,13 +30,8 @@ export function ProductDetail({ product }: { product: Product }) {
         <h1 className={styles.name} id={`produto-${product.id}`}>{product.name}</h1>
         {prices && (
           <div className={styles.prices}>
-            {(['varejo', 'atacado'] as const).map((c) => (
-              <div key={c} className={`${styles.price} ${channel === c ? styles.current : ''}`}>
-                <div className={styles.tag}>{c === 'varejo' ? 'Varejo' : 'Atacado'}</div>
-                <PriceBlock retailCents={prices.retailCents} wholesaleCents={prices.wholesaleCents}
-                  pixPercent={product.pixPercent} installments={product.installments} channel={c} from={from} />
-              </div>
-            ))}
+            <PriceBlock retailCents={prices.retailCents}
+              pixPercent={product.pixPercent} installments={product.installments} from={from} />
           </div>
         )}
         {soldOut ? (

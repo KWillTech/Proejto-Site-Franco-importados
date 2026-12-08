@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { CartProvider } from '@/components/cart/CartProvider';
-import { ChannelProvider } from '@/components/site/ChannelProvider';
 import { Footer } from '@/components/site/Footer';
 import { Header } from '@/components/site/Header';
 import { MobileMenu } from '@/components/site/MobileMenu';
@@ -22,7 +21,7 @@ async function Shell({ children }: { children: ReactNode }) {
       <Header whatsappHref={whatsappHref} />
       <Nav categories={categories} />
       <MobileMenu categories={categories} />
-      <ChannelProvider>{children}</ChannelProvider>
+      {children}
       <Footer phone={phone} whatsappHref={whatsappHref} texts={settings.footer} />
       {whatsappHref && <WhatsAppFloat href={whatsappHref} />}
     </>

@@ -55,7 +55,7 @@ export function productRow(item, categoryId, slug) {
 // ser preenchida na aba Cálculo, que roda recalc_prices().
 export const variantRows = (item, productId) => item.variants.map((v, position) => ({
   product_id: productId, option_values: v.option_values.map((s) => s.trim()), position,
-  available: true, retail_cents: 0, wholesale_cents: 0,
+  available: true, retail_cents: 0,
 }));
 
 /** `inserted`: [{ id, position }] devolvido pelo insert das variações. */
